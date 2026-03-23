@@ -1,0 +1,1188 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>簡單學華語 Learn Taiwanese Mandarin</title>
+    <style>
+        /* 預設主題與變數 */
+        :root { 
+            --edu-primary: #4A90E2; --edu-secondary: #FFD200; --edu-accent: #FF5A5F; --edu-success: #20b2aa; 
+            --text-dark: #333; --box-bg: #F0F7FF;
+        }
+        [data-theme="wood"] { --edu-primary: #8D6E63; --edu-secondary: #FFE082; --edu-accent: #E53935; --edu-success: #66BB6A; --box-bg: #EFEBE0; }
+        [data-theme="nature"] { --edu-primary: #26A69A; --edu-secondary: #D4E157; --edu-accent: #FF7043; --edu-success: #4CAF50; --box-bg: #E0F2F1; }
+
+        /* 全頁背景設定：覆蓋最底層 */
+        body { 
+            font-family: 'PingFang TC', 'Microsoft JhengHei', sans-serif; 
+            margin: 0; padding: 0; display: flex; justify-content: center; min-height: 100vh; align-items: flex-start;
+            background-color: #2c3e50;
+            background-size: cover; 
+            background-position: center; 
+            background-attachment: fixed;
+            background-repeat: no-repeat;
+            transition: background 0.5s;
+        }
+        
+        #app { width: 100%; max-width: 900px; position: relative; min-height: 100vh; display: flex; flex-direction: column; }
+        .hidden { display: none !important; }
+        
+        /* ---------------- 首頁 (Login Screen) 沉浸式設計 ---------------- */
+        #login-screen { text-align: center; margin-top: 5vh; padding: 20px; display: flex; flex-direction: column; align-items: center; }
+        
+        /* 3D立體風格標題 */
+        .main-title { 
+            font-family: 'Kaiti TC', 'KaiTi', serif; 
+            font-size: 4.5rem; 
+            color: #FFD700; 
+            margin: 0 0 10px 0; 
+            font-weight: bold;
+            letter-spacing: 4px;
+            text-shadow: 
+                2px 2px 0px #b8860b, 
+                4px 4px 0px #8b6508, 
+                6px 6px 15px rgba(0,0,0,0.7); 
+        }
+        .sub-title { font-size: 1.3rem; color: #f8fafc; margin-bottom: 35px; letter-spacing: 1px; text-shadow: 2px 2px 4px rgba(0,0,0,0.8); font-weight: bold;}
+        
+        /* 毛玻璃卡片 */
+        .login-card {
+            background: rgba(30, 41, 59, 0.7);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border-radius: 20px;
+            padding: 35px 30px;
+            width: 100%;
+            max-width: 480px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+            text-align: left;
+        }
+        
+        .login-card label { color: #e2e8f0; font-size: 1rem; font-weight: bold; margin-bottom: 8px; display: block; }
+        .login-card input, .login-card select {
+            width: 100%; padding: 14px 15px; margin-bottom: 25px;
+            background: rgba(15, 23, 42, 0.7); color: white;
+            border: 1px solid #64748b; border-radius: 10px;
+            font-size: 1.05rem; box-sizing: border-box; outline: none; transition: 0.3s;
+        }
+        .login-card input:focus, .login-card select:focus { border-color: #F6D365; background: rgba(15, 23, 42, 0.9); }
+        .login-card input::placeholder { color: #94a3b8; }
+        
+        /* 按鈕強制不斷行 */
+        .btn-start-main { white-space: nowrap; flex: 1; background: linear-gradient(45deg, #FF512F, #DD2476); color: white; border: none; padding: 15px 5px; border-radius: 12px; font-size: 1.1rem; font-weight: bold; cursor: pointer; transition: 0.3s; box-shadow: 0 4px 15px rgba(221, 36, 118, 0.5); }
+        .btn-start-main:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(221, 36, 118, 0.7); }
+        
+        .btn-start-mini { white-space: nowrap; flex: 1; background: linear-gradient(45deg, #11998e, #38ef7d); color: white; border: none; padding: 15px 5px; border-radius: 12px; font-size: 1.1rem; font-weight: bold; cursor: pointer; transition: 0.3s; box-shadow: 0 4px 15px rgba(17, 153, 142, 0.5); }
+        .btn-start-mini:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(17, 153, 142, 0.7); }
+
+        /* 清晰版英雄榜按鈕 */
+        .lb-toggle-btn { 
+            background: rgba(0, 0, 0, 0.65); 
+            border: 2px solid rgba(255, 255, 255, 0.6); 
+            color: white; 
+            padding: 12px 30px; 
+            border-radius: 30px; 
+            cursor: pointer; 
+            margin-top: 30px; 
+            transition: 0.3s; 
+            font-weight: bold;
+            font-size: 1.1rem;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+            backdrop-filter: blur(5px);
+        }
+        .lb-toggle-btn:hover { background: rgba(255, 255, 255, 0.2); border-color: white; transform: translateY(-2px);}
+
+        /* 排行榜深色版面 */
+        .leaderboard-box { background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(255,255,255,0.2); border-radius: 15px; padding: 20px; margin-top: 20px; text-align: left; width: 100%; max-width: 500px; box-shadow: 0 10px 30px rgba(0,0,0,0.6); backdrop-filter: blur(10px);}
+        .leaderboard-tabs { display: flex; gap: 5px; margin-bottom: 10px; }
+        .lb-tab-mode { flex: 1; padding: 10px; background: rgba(255,255,255,0.1); border: none; border-radius: 5px; cursor: pointer; font-weight: bold; font-size: 1rem; color: #ccc; }
+        .lb-tab-mode.active { background: #F6D365; color: #1e293b; }
+        .lb-tab { flex: 1; padding: 8px; background: rgba(255,255,255,0.05); border: none; border-radius: 5px; cursor: pointer; font-weight: bold; font-size: 0.9rem; color: #aaa; }
+        .lb-tab.active { background: var(--edu-success); color: white; }
+        .lb-list { list-style: none; padding: 0; margin: 0; }
+        .lb-list li { padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.1); display: flex; justify-content: space-between; color: white;}
+        .lb-list li:first-child { font-weight: bold; color: #F6D365; font-size: 1.1rem; }
+
+        /* ---------------- 測驗區/後台區 (獨立白底防護卡片) ---------------- */
+        .white-card {
+            background: white; color: var(--text-dark);
+            border-radius: 25px; padding: 30px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+            margin: 30px auto;
+            width: 95%;
+            max-width: 850px;
+        }
+
+        /* 左右分欄 版面佈局 */
+        .game-layout { display: flex; justify-content: space-between; align-items: flex-start; gap: 15px; }
+        .side-panel { flex: 0 0 160px; display: flex; flex-direction: column; gap: 10px; }
+        .left-panel { align-items: flex-start; }
+        .right-panel { align-items: flex-end; }
+        .center-panel { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; }
+
+        .back-btn { background: white; border: 2px solid var(--edu-primary); color: var(--edu-primary); font-weight: bold; padding: 8px 15px; border-radius: 20px; cursor: pointer; transition: 0.2s; box-shadow: 0 2px 5px rgba(0,0,0,0.1);}
+        .back-btn:hover { background: var(--edu-primary); color: white; }
+        .info-pill { background: white; padding: 8px 15px; border-radius: 20px; font-weight: bold; border: 2px solid var(--edu-primary); color: var(--edu-primary); text-align: center; box-shadow: 0 2px 5px rgba(0,0,0,0.1);}
+        
+        .score-pill { border-color: var(--edu-accent); color: var(--edu-primary); }
+        .combo-text { color: var(--edu-accent); font-size: 1.1rem; display: block; margin-top: 5px; }
+        .timer-display { font-size: 1.6rem; font-weight: bold; color: var(--edu-accent); background: #FFF0F0; padding: 8px 20px; border-radius: 20px; border: 2px solid var(--edu-accent); box-shadow: 0 2px 5px rgba(0,0,0,0.1);}
+
+        .game-title { color: var(--edu-primary); margin: 0 0 15px 0; font-size: 1.5rem; text-align: center; width: 100%; border-bottom: 2px dashed #eee; padding-bottom: 10px; }
+        .context-box { width: 100%; background: #FFF9C4; padding: 15px; border-radius: 10px; border-left: 5px solid var(--edu-secondary); margin-bottom: 15px; font-weight: bold; color: #555; text-align: left; line-height: 1.5; box-sizing: border-box; }
+        .q-image { max-width: 100%; border-radius: 10px; margin-bottom: 15px; max-height: 250px; object-fit: cover; box-shadow: 0 4px 10px rgba(0,0,0,0.15);}
+        .sentence-display { width: 100%; box-sizing: border-box; font-size: 1.4rem; margin: 0 0 20px 0; padding: 20px; background: var(--box-bg); border-radius: 15px; border-left: 8px solid var(--edu-primary); line-height: 1.6; }
+        .pinyin { font-size: 1rem; color: #7f8c8d; display: block; margin-top: 5px; font-weight: normal; }
+        .audio-btn { cursor: pointer; color: var(--edu-primary); margin-left: 10px; font-size: 1.2rem; }
+        
+        .options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: 100%; }
+        .btn { padding: 12px; border: 2px solid var(--edu-primary); background: white; border-radius: 12px; cursor: pointer; font-weight: bold; transition: 0.2s; color: var(--edu-primary); font-size: 1.1rem; line-height: 1.4; }
+        .btn-primary { background: var(--edu-primary); color: white; width: 100%; margin-top: 10px; }
+        .btn:hover:not(:disabled) { background: var(--edu-primary); color: white; transform: translateY(-2px); box-shadow: 0 4px 8px rgba(0,0,0,0.15);}
+        .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; box-shadow:none;}
+        
+        .word-tile { padding: 10px 15px; background: var(--edu-secondary); border-radius: 8px; cursor: pointer; margin: 5px; display: inline-block; font-weight: bold; color: #333; line-height: 1.4; box-shadow: 0 2px 4px rgba(0,0,0,0.15);}
+        .sort-zone { width: 100%; box-sizing: border-box; min-height: 60px; border: 3px dashed var(--edu-primary); margin: 15px 0; padding: 10px; border-radius: 15px; background: #FFFDF0; }
+        
+        #feedback { width: 100%; box-sizing: border-box; margin-top: 15px; padding: 15px; border-radius: 12px; font-weight: bold; line-height: 1.5; text-align: left;}
+        .correct { background: #E8F5E9; color: #2E7D32; border: 2px solid #A5D6A7; }
+        .wrong { background: #FFEBEE; color: #C62828; border: 2px solid #EF9A9A; }
+        .explanation { font-size: 1rem; color: #555; margin-top: 10px; border-top: 1px dashed #ccc; padding-top: 10px; }
+        
+        /* 迷你遊戲專用 UI */
+        .mg-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; width: 100%; margin-top: 20px; }
+        .mg-card { background: white; border: 2px solid var(--edu-primary); border-radius: 10px; height: 100px; display: flex; justify-content: center; align-items: center; font-size: 1.2rem; font-weight: bold; cursor: pointer; text-align: center; padding: 5px; flex-direction: column; transition: 0.3s; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        .mg-card img { max-width: 100%; max-height: 50px; object-fit: cover; border-radius: 5px; }
+        .mg-card.matched { background: var(--edu-success); color: white; border-color: var(--edu-success); pointer-events: none; opacity: 0.7; }
+        .mg-card.flipped { background: var(--edu-secondary); color: var(--text-dark); border-color: var(--edu-secondary); }
+        
+        .audio-match-container { display: flex; justify-content: space-around; width: 100%; margin-top: 20px; }
+        .am-col { display: flex; flex-direction: column; gap: 10px; width: 45%; }
+        .am-item { padding: 15px; border: 2px solid #ccc; border-radius: 10px; cursor: pointer; font-weight: bold; transition: 0.2s; }
+        .am-item.selected { border-color: var(--edu-primary); background: var(--box-bg); }
+        .am-item.matched { background: var(--edu-success); color: white; border-color: var(--edu-success); pointer-events: none; }
+        
+        .speech-btn { background: var(--edu-accent); color: white; border: none; padding: 20px; border-radius: 50%; font-size: 2rem; cursor: pointer; margin: 20px 0; box-shadow: 0 4px 10px rgba(255,90,95,0.4); transition: 0.2s;}
+        
+        /* Instagram 分享按鈕 */
+        .ig-btn {
+            background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);
+            color: white; border: none; padding: 15px 25px; border-radius: 12px; font-size: 1.2rem; font-weight: bold;
+            cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+            box-shadow: 0 4px 10px rgba(220,39,67,0.3); transition: transform 0.2s; flex: 1; min-width: 250px;
+        }
+        .ig-btn:hover { transform: scale(1.05); }
+        .ig-icon { width: 24px; height: 24px; fill: white; }
+
+        /* 後台管理與模態窗 */
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 9999; display: flex; justify-content: center; align-items: center; }
+        .modal-box { background: white; color: var(--text-dark); padding: 30px; border-radius: 15px; width: 85%; max-width: 400px; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
+        
+        .admin-entry-btn { position: fixed; bottom: 20px; right: 20px; background: rgba(0,0,0,0.7); border: 1px solid rgba(255,255,255,0.3); backdrop-filter: blur(8px); color: white; border-radius: 30px; padding: 10px 20px; font-size: 0.9rem; cursor: pointer; transition: 0.3s; z-index: 100; display: flex; align-items: center; gap: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.5);}
+        .admin-entry-btn:hover { background: rgba(0,0,0,0.9); border-color: #F6D365;}
+        
+        .admin-panel { background: #f9f9f9; padding: 20px; border-radius: 10px; text-align: left; max-height: 500px; overflow-y: auto; border: 1px solid #ddd; margin-bottom:15px; }
+        .admin-tabs { display: flex; margin-bottom: 15px; gap: 5px; flex-wrap: wrap; }
+        .admin-tab { flex: 1; min-width: 80px; padding: 10px; background: #eee; border:none; border-radius: 8px; cursor: pointer; font-weight:bold; font-size: 0.9rem; color: #333;}
+        .admin-tab.active { background: var(--edu-primary); color: white; }
+        .admin-item { background: white; margin-bottom: 15px; padding: 15px; border: 1px solid #ccc; border-radius: 8px; position: relative; }
+        .delete-btn { background: var(--edu-accent); color: white; border: none; padding: 5px 10px; border-radius: 5px; cursor: pointer; float: right; margin-bottom:10px;}
+        
+        .input-group { margin-bottom: 15px; text-align: left; width: 100%; box-sizing: border-box;}
+        .input-group label { display: block; font-weight: bold; margin-bottom: 6px; color: var(--edu-primary); }
+        .input-group input, .input-group select, .input-group textarea { width: 100%; padding: 10px; border: 2px solid #ddd; border-radius: 8px; font-size: 1rem; box-sizing: border-box; }
+    </style>
+    <script src="https://www.youtube.com/iframe_api"></script>
+</head>
+<body>
+
+<div id="yt-player" style="display:none;"></div>
+
+<div id="app">
+    
+    <div id="login-screen">
+        <h1 class="main-title">簡單學華語</h1>
+        <div class="sub-title">Learn Taiwanese Mandarin Easily</div>
+        
+        <div class="login-card">
+            <div class="input-group">
+                <label>👤 Your Name / 您的名字：</label>
+                <input type="text" id="player-name" placeholder="Enter your name..." required>
+            </div>
+            <div class="input-group">
+                <label>📊 Level / 選擇層級：</label>
+                <select id="player-level">
+                    <option value="beginner">🟢 初級 (A1-A2) - 歡迎你來臺灣！</option>
+                    <option value="intermediate">🟡 中級 (B1-B2) - 開學了！</option>
+                    <option value="advanced">🔴 高級 (C1-C2) - 言論自由的界線</option>
+                </select>
+            </div>
+            <div style="display: flex; gap: 10px; margin-top: 25px;">
+                <button class="btn-start-main" onclick="startGame('main')">🚀 生詞&語法練習</button>
+                <button class="btn-start-mini" onclick="startGame('mini')">🎮 遊戲帶你學華語</button>
+            </div>
+        </div>
+        
+        <button class="lb-toggle-btn" onclick="document.getElementById('lb-container').classList.toggle('hidden')">🏆 查看英雄榜 Leaderboard 🏆</button>
+        
+        <div id="lb-container" class="leaderboard-box hidden">
+            <div class="leaderboard-tabs" style="margin-bottom: 5px;">
+                <button class="lb-tab-mode active" onclick="switchLbModeView('main', this)">生詞&語法練習</button>
+                <button class="lb-tab-mode" onclick="switchLbModeView('mini', this)">遊戲帶你學華語</button>
+            </div>
+            <div class="leaderboard-tabs">
+                <button class="lb-tab active" id="lb-tab-beg" onclick="showLeaderboard('beginner', this)">初級</button>
+                <button class="lb-tab" id="lb-tab-int" onclick="showLeaderboard('intermediate', this)">中級</button>
+                <button class="lb-tab" id="lb-tab-adv" onclick="showLeaderboard('advanced', this)">高級</button>
+            </div>
+            <ul class="lb-list" id="lb-display-list"></ul>
+        </div>
+    </div>
+
+    <div id="game-screen" class="white-card hidden">
+        <div class="game-layout">
+            <div class="side-panel left-panel" id="ui-left-panel">
+                <button class="back-btn" onclick="quitGame()">⬅ 返回首頁</button>
+                <div class="info-pill" id="player-info" style="margin-top:10px;"></div>
+            </div>
+            
+            <div class="center-panel">
+                <h2 id="main-game-title" class="game-title"></h2>
+                
+                <div id="quiz-area" style="width: 100%;">
+                    <div id="context-box" class="context-box"></div>
+                    <img id="q-img" class="q-image hidden" src="" alt="情境圖片">
+                    <div class="sentence-display">
+                        <span id="q-text"></span>
+                        <span class="audio-btn" onclick="replayQ()">🔊</span>
+                    </div>
+                    <div id="attempt-hint" style="color: var(--edu-accent); font-weight: bold; margin-bottom: 10px; text-align: left; width: 100%;"></div>
+                    <div id="interactive-area" style="width: 100%;"></div>
+                </div>
+
+                <div id="mini-game-area" class="hidden" style="width: 100%;">
+                    <h3 id="mg-instruction" style="color: var(--edu-primary); margin-top:0;"></h3>
+                    <div id="mg-attempt-hint" style="color: var(--edu-accent); font-weight: bold; margin-bottom: 10px; text-align: left; width: 100%;"></div>
+                    <div id="mg-content" style="width: 100%;"></div>
+                </div>
+
+                <div id="feedback" class="hidden"></div>
+                <button id="next-btn" class="btn btn-primary hidden" onclick="nextQuestion()">下一題 (Next)</button>
+            </div>
+            
+            <div class="side-panel right-panel" id="ui-right-panel">
+                <div class="timer-display" id="timer-display">⏳ 15</div>
+                <div class="info-pill score-pill" id="score-ui" style="margin-top:10px;">
+                    <div>總分: <span id="total-score">0</span></div>
+                    <span class="combo-text" id="combo-display">Combo x0</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="end-screen" class="white-card hidden" style="max-width: 600px; text-align: center;">
+        <h2>🎊 挑戰結束 (Finished)</h2>
+        <h3 id="end-player" style="color: var(--edu-primary);"></h3>
+        <div style="font-size: 3.5rem; margin: 20px 0; color: var(--edu-success); font-weight: bold;" id="final-score"></div>
+        
+        <div style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 20px;">
+            <button class="btn btn-primary" style="font-size:1.2rem; padding:15px; flex: 1; min-width:250px;" onclick="location.reload()">🏠 返回首頁 (Home)</button>
+            <button class="ig-btn" onclick="shareToInstagram()">
+                <svg class="ig-icon" viewBox="0 0 448 448" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M224.1 141c-63.6 0-114.9 51.3-114.9 114.9s51.3 114.9 114.9 114.9S339 319.5 339 255.9 287.7 141 224.1 141zm0 189.6c-41.1 0-74.7-33.5-74.7-74.7s33.5-74.7 74.7-74.7 74.7 33.5 74.7 74.7-33.6 74.7-74.7 74.7zm146.4-194.3c0 14.9-12 26.8-26.8 26.8-14.9 0-26.8-12-26.8-26.8s12-26.8 26.8-26.8 26.8 12 26.8 26.8zm76.1 27.2c-1.7-35.9-9.9-67.7-36.2-93.9-26.2-26.2-58-34.4-93.9-36.2-37-2.1-147.9-2.1-184.9 0-35.8 1.7-67.6 9.9-93.9 36.1s-34.4 58-36.2 93.9c-2.1 37-2.1 147.9 0 184.9 1.7 35.9 9.9 67.7 36.2 93.9s58 34.4 93.9 36.2c37 2.1 147.9 2.1 184.9 0 35.9-1.7 67.7-9.9 93.9-36.2 26.2-26.2 34.4-58 36.2-93.9 2.1-37 2.1-147.8 0-184.8zM398.8 388c-7.8 19.6-22.9 34.7-42.6 42.6-29.5 11.7-99.5 9-132.1 9s-102.7 2.6-132.1-9c-19.6-7.8-34.7-22.9-42.6-42.6-11.7-29.5-9-99.5-9-132.1s-2.6-102.7 9-132.1c7.8-19.6 22.9-34.7 42.6-42.6 29.5-11.7 99.5-9 132.1-9s102.7-2.6 132.1 9c19.6 7.8 34.7 22.9 42.6 42.6 11.7 29.5 9 99.5 9 132.1s2.7 102.7-9 132.1z"/>
+                </svg>
+                分享至 Instagram
+            </button>
+        </div>
+    </div>
+
+    <div id="admin-screen" class="white-card hidden" style="max-width: 800px;">
+        <h2 style="color: #333; margin-top:0;">⚙️ 系統管理後台</h2>
+        <div class="admin-tabs">
+            <button class="admin-tab active" id="tab-global" onclick="switchAdminTab('global')">背景與音樂設定</button>
+            <button class="admin-tab" id="tab-qbank" onclick="switchAdminTab('qbank')">測驗題庫</button>
+            <button class="admin-tab" id="tab-mg" onclick="switchAdminTab('mg')">遊戲詞庫</button>
+            <button class="admin-tab" id="tab-lb" onclick="switchAdminTab('lb')">排行管理</button>
+        </div>
+
+        <div id="admin-global-sec" class="admin-panel">
+            <div class="input-group">
+                <label>全頁背景圖片 (Background URL)：</label>
+                <input type="text" id="setting-bg-image" placeholder="貼上全頁背景圖片網址">
+            </div>
+            <div class="input-group">
+                <label>背景音樂 YouTube 影片 ID：(預設 nRy0W3jpk7Q)</label>
+                <input type="text" id="setting-bgm-id" placeholder="輸入 YouTube 影片 ID">
+            </div>
+            <div class="input-group">
+                <label>背景音樂 YouTube 播放清單 ID：(可選，預設 PL0SpIPXG4xRwg5I5YpvBniXdXXNQ4IByy)</label>
+                <input type="text" id="setting-bgm-list" placeholder="輸入 YouTube 播放清單 ID">
+            </div>
+            <div class="input-group">
+                <label>背景音樂音量 (0-100，建議 10-15 不干擾語音)：</label>
+                <input type="number" id="setting-bgm-vol" min="0" max="100" value="10">
+            </div>
+            <div class="input-group">
+                <label>選擇介面風格 (Theme)：</label>
+                <select id="setting-theme">
+                    <option value="classic">🔵 經典活力藍 (預設)</option>
+                    <option value="wood">🟤 木質溫暖風</option>
+                    <option value="nature">🟢 自然清新綠</option>
+                </select>
+            </div>
+            <div class="input-group">
+                <label>左右兩側資訊 (名稱/積分) 顯示權限：</label>
+                <select id="setting-display">
+                    <option value="both">顯示「名稱」與「積分」</option>
+                    <option value="nameOnly">只顯示「名稱」</option>
+                    <option value="scoreOnly">只顯示「積分」</option>
+                    <option value="none">完全隱藏</option>
+                </select>
+            </div>
+            <button class="btn btn-primary" onclick="saveGlobalSettings()">💾 儲存背景與音樂設定</button>
+        </div>
+
+        <div id="admin-qbank-sec" class="admin-panel hidden">
+            <div class="input-group">
+                <label>請選擇要編輯的【主測驗】題庫：</label>
+                <select id="admin-level-select" onchange="renderAdminQList()">
+                    <option value="beginner">🟢 初級 (Beginner) - 15題</option>
+                    <option value="intermediate">🟡 中級 (Intermediate) - 15題</option>
+                    <option value="advanced">🔴 高級 (Advanced) - 15題</option>
+                </select>
+            </div>
+            <button class="btn" style="background:var(--edu-success); color:white; margin-bottom:15px; width:100%; border:none;" onclick="addNewQuestion()">➕ 新增題目</button>
+            <div id="admin-q-list"></div>
+            <button class="btn btn-primary" onclick="saveAdminQBank()">💾 儲存主測驗題庫</button>
+        </div>
+
+        <div id="admin-mg-sec" class="admin-panel hidden">
+            <div class="input-group">
+                <label>請選擇要編輯的【小遊戲】詞庫：</label>
+                <select id="admin-mg-select" onchange="renderAdminMGList()">
+                    <option value="beg_match">🟢 初級：翻牌配對 (10詞)</option>
+                    <option value="int_audio">🟡 中級：聽音辨字 (10詞)</option>
+                    <option value="int_speech">🟡 中級：口說挑戰 (15詞)</option>
+                    <option value="adv_match">🔴 高級：成語配對 (5詞)</option>
+                    <option value="adv_speech">🔴 高級：口說挑戰 (5詞)</option>
+                </select>
+            </div>
+            <div id="admin-mg-list"></div>
+            <button class="btn btn-primary" onclick="saveAdminMG()">💾 儲存小遊戲詞庫</button>
+        </div>
+
+        <div id="admin-lb-sec" class="admin-panel hidden">
+            <div class="input-group">
+                <label>選擇排行榜類別：</label>
+                <select id="admin-lb-mode-select" onchange="renderAdminLB()">
+                    <option value="main">📝 生詞&語法練習</option>
+                    <option value="mini">🎮 遊戲帶你學華語</option>
+                </select>
+            </div>
+            <div class="input-group">
+                <label>選擇排行榜層級：</label>
+                <select id="admin-lb-lvl-select" onchange="renderAdminLB()">
+                    <option value="beginner">🟢 初級</option>
+                    <option value="intermediate">🟡 中級</option>
+                    <option value="advanced">🔴 高級</option>
+                </select>
+            </div>
+            <ul class="lb-list" id="admin-lb-list" style="background:white; padding:10px; border-radius:8px;"></ul>
+            <button class="btn" style="width:100%; margin-top:10px; background:var(--edu-accent); color:white; border:none;" onclick="clearLB()">🗑️ 清空此層級紀錄</button>
+        </div>
+
+        <button class="btn" onclick="closeAdmin()" style="width:100%; margin-top:10px; background:var(--text-dark); color:white; border:none;">⬅ 退出後台</button>
+    </div>
+</div>
+
+<div id="admin-login-modal" class="modal-overlay hidden">
+    <div class="modal-box">
+        <h3 style="color: var(--text-dark); margin-top:0;">⚙️ 管理員登錄</h3>
+        <div class="input-group">
+            <label>管理員帳號：</label>
+            <input type="text" id="admin-usr" value="oscar" placeholder="請輸入帳號">
+        </div>
+        <div class="input-group">
+            <label>管理員密碼：</label>
+            <input type="password" id="admin-pwd" value="12345678" placeholder="請輸入密碼">
+        </div>
+        <button class="btn btn-primary" onclick="verifyAdmin()">登入</button>
+        <button class="btn" onclick="closeAdminLoginModal()" style="width:100%; margin-top:10px; background:#f1f5f9; color:#333; border:none;">取消</button>
+    </div>
+</div>
+
+<button class="admin-entry-btn" onclick="showAdminLoginModal()">⚙️ 管理員登錄</button>
+
+<script>
+    // ================== 動態載入 YouTube IFrame API ==================
+    var tag = document.createElement('script');
+    tag.src = "https://www.youtube.com/iframe_api";
+    var firstScriptTag = document.getElementsByTagName('script')[0];
+    firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
+
+    // ================== 資料庫定義區 (每級 15 題) ==================
+    let defaultBeginner = [
+        { type: 'choice', context: '你想確認對方是不是陳小姐。(You want to confirm if she is Miss Chen.)', q: '請問你是陳小姐____？<br><span class="pinyin">(Qǐngwèn nǐ shì Chén xiǎojiě ____?)</span>', options: ['的 (de)', '嗎 (ma)', '呢 (ne)', '不 (bù)'], ans: 1, cite: '語法：嗎 ma', explain: '嗎：放在句子最後面，表示這是一個問句。', img: '' },
+        { type: 'choice', context: '你不喝咖啡，想告訴朋友。(You don\'t drink coffee, tell your friend.)', q: '謝謝，我____喝咖啡。<br><span class="pinyin">(Xièxie, wǒ ____ hē kāfēi.)</span>', options: ['很 (hěn)', '是 (shì)', '什麼 (shénme)', '不 (bù)'], ans: 3, cite: '語法：不 bù', explain: '不：表示否定，代表「沒有」或「拒絕」。', img: '' },
+        { type: 'choice', context: '你想問朋友想喝什麼。(You ask your friend what they want to drink.)', q: '你____喝烏龍茶？<br><span class="pinyin">(Nǐ ____ hē wūlóngchá?)</span>', options: ['要不要 (yào bú yào)', '是不是 (shì bú shì)', '好不好 (hǎo bù hǎo)', '來不來 (lái bù lái)'], ans: 0, cite: '語法：A不A', explain: 'A不A：這是一種問問題的方法，提供對方兩種選擇。', img: '' },
+        { type: 'choice', context: '朋友請你喝臺灣的茶，你覺得味道不錯。(The tea tastes very good.)', q: '這個烏龍茶____好喝。<br><span class="pinyin">(Zhège wūlóngchá ____ hǎohē.)</span>', options: ['不 (bù)', '嗎 (ma)', '很 (hěn)', '呢 (ne)'], ans: 2, cite: '語法：很 hěn', explain: '很：程度副詞，放在形容詞前面。', img: '' },
+        { type: 'sort', context: '在機場，你看到新朋友，上前歡迎她。(At the airport, you welcome your new friend.)', q: '請重組句子：', words: ['歡迎<br>(huānyíng)', '你<br>(nǐ)', '來<br>(lái)', '臺灣<br>(Táiwān)'], ans: '歡迎<br>(huānyíng)你<br>(nǐ)來<br>(lái)臺灣<br>(Táiwān)', cite: '生詞：歡迎來臺灣', explain: '歡迎：表示非常高興地迎接客人。', img: '' },
+        { type: 'choice', context: '你想問這位新朋友來自哪裡。(You want to ask where this friend is from.)', q: '對不起，請問你是____國人？<br><span class="pinyin">(Duìbùqǐ, qǐngwèn nǐ shì ____ guó rén?)</span>', options: ['哪 (nǎ)', '什麼 (shénme)', '呢 (ne)', '嗎 (ma)'], ans: 0, cite: '生詞：哪國人', explain: '哪：疑問詞，用來詢問特定對象。', img: '' },
+        { type: 'choice', context: '你向別人介紹自己的名字。(You introduce yourself.)', q: '你好，我____王，叫開文。<br><span class="pinyin">(Nǐ hǎo, wǒ ____ Wáng, jiào Kāiwén.)</span>', options: ['是 (shì)', '姓 (xìng)', '叫 (jiào)', '來 (lái)'], ans: 1, cite: '生詞：姓 xìng', explain: '姓：代表家族的字號，會放在名字的最前面。', img: '' },
+        { type: 'choice', context: '你是美國人，想問對方是不是也一樣。(You are American, you ask about them.)', q: '我是美國人，你____？<br><span class="pinyin">(Wǒ shì Měiguó rén, nǐ ____?)</span>', options: ['什麼 (shénme)', '哪 (nǎ)', '嗎 (ma)', '呢 (ne)'], ans: 3, cite: '語法：呢 ne', explain: '呢：放在句子結尾，用來將問題反問對方。', img: '' },
+        { type: 'choice', context: '朋友跟你說謝謝，你應該說什麼？(A friend says "Thank you", you reply:)', q: '____。<br><span class="pinyin">(____.)</span>', options: ['不客氣 (búkèqi)', '對不起 (duìbùqǐ)', '請問 (qǐngwèn)', '好喝 (hǎohē)'], ans: 0, cite: '生詞：不客氣', explain: '不客氣：對別人說「謝謝」時的標準回答。', img: '' },
+        { type: 'sort', context: '有人問你喜歡喝什麼，你回答：(Someone asks what you like to drink, you answer:)', q: '請重組句子：', words: ['喜歡<br>(xǐhuān)', '我<br>(wǒ)', '喝<br>(hē)', '茶<br>(chá)'], ans: '我<br>(wǒ)喜歡<br>(xǐhuān)喝<br>(hē)茶<br>(chá)', cite: '生詞：喜歡喝茶', explain: '喜歡：表示對某事物有好感。', img: '' },
+        { type: 'choice', context: '你想問這位新朋友的名字。(You want to ask for this new friend\'s name.)', q: '請問你____什麼名字？<br><span class="pinyin">(Qǐngwèn nǐ ____ shénme míngzì?)</span>', options: ['叫 (jiào)', '姓 (xìng)', '嗎 (ma)', '呢 (ne)'], ans: 0, cite: '生詞：叫 jiào', explain: '叫：後面通常接人的稱呼或名字。', img: '' },
+        { type: 'choice', context: '你向別人介紹你的朋友王先生。(You introduce your friend Mr. Wang.)', q: '____是王先生。<br><span class="pinyin">(____ shì Wáng xiānshēng.)</span>', options: ['這 (zhè)', '那 (nà)', '哪 (nǎ)', '什麼 (shénme)'], ans: 0, cite: '生詞：這 zhè', explain: '這：用來指代離自己較近的人或事物。', img: '' },
+        { type: 'choice', context: '別人以為他是日本人，但你想澄清。(Others think he is Japanese, but you clarify.)', q: '他____日本人。<br><span class="pinyin">(Tā ____ Rìběn rén.)</span>', options: ['不 (bù)', '不是 (bú shì)', '沒有 (méiyǒu)', '嗎 (ma)'], ans: 1, cite: '語法：不是 bú shì', explain: '不是：用來否定一個身分或事實。', img: '' },
+        { type: 'choice', context: '你想表達臺灣人對茶的熱愛。(You express Taiwanese people\'s love for tea.)', q: '臺灣人很____喝茶。<br><span class="pinyin">(Táiwān rén hěn ____ hē chá.)</span>', options: ['喜歡 (xǐhuān)', '歡迎 (huānyíng)', '客氣 (kèqì)', '是 (shì)'], ans: 0, cite: '生詞：喜歡 xǐhuān', explain: '喜歡：表達內心對某件事情的喜愛。', img: '' },
+        { type: 'choice', context: '客人來到家裡，你端茶給他。(A guest arrives, you serve tea.)', q: '____喝茶。<br><span class="pinyin">(____ hē chá.)</span>', options: ['請 (qǐng)', '要 (yào)', '很 (hěn)', '呢 (ne)'], ans: 0, cite: '生詞：請 qǐng', explain: '請：一種禮貌地邀請別人做某事的用法。', img: '' }
+    ];
+
+    let defaultIntermediate = [
+        { type: 'choice', context: '期中考快到了，你看到同學小明連假日都不休息。<br><span class="pinyin">(Qí zhōngkǎo kuài dàole, nǐ kàn dào tóngxué xiǎomíng lián jiàrì dōu bù xiūxí.)</span>', q: '他每天都在圖書館讀書，非常____。', options: ['原來', '用功', '反對', '嚴'], ans: 1, cite: '生詞：用功', explain: '用功：意思是花很多時間與精力在讀書或學習上。', img: 'http://5b0988e595225.cdn.sohucs.com/images/20181108/5499a1e95e174343a20cd12480995e8b.jpeg' },
+        { type: 'choice', context: '你跟朋友約好去夜唱，但家人覺得半夜出門很不安全。<br><span class="pinyin">(Nǐ gēn péngyǒu yuē hǎo qù yè chàng, dàn jiārén juédé bànyè chūmén hěn bù ānquán.)</span>', q: '爸爸____我晚上太晚回家。', options: ['原來', '反對', '用功', '累'], ans: 1, cite: '生詞：反對', explain: '反對：不贊成某件事情，甚至會出面阻止。', img: 'https://live.staticflickr.com/7576/16279773912_66ec00ec1e_b.jpg' },
+        { type: 'choice', context: '剛剛出大太陽，突然又下起大雨了。<br><span class="pinyin">(Gānggāng chū dà tàiyáng, túrán yòu xià qǐ dàyǔle.)</span>', q: '台北的天氣真奇怪，說下雨____下雨。', options: ['都', '就', '也', '還'], ans: 1, cite: '語法：說...就...', explain: '說...就...：表示事情發生得非常突然。', img: 'https://cdn.ftvnews.com.tw/manasystem/FileData/News/4982c1b4-d747-4479-95a9-eab82a98a34a.jpg' },
+        { type: 'sort', context: '你的朋友是個愛喝奶茶的人，一看到奶茶店就一定要喝。<br><span class="pinyin">(Nǐ de péngyǒu shìgè ài hē nǎichá de rén, yī kàn dào nǎichá diàn jiù yīdìng yào hē.)</span>', q: '請重組句子：', words: ['說買', '就買', '每次經過', '奶茶店'], ans: '每次經過奶茶店說買就買', cite: '語法：說...就...', explain: '說買就買：沒有經過太多考慮，馬上就購買。', img: 'https://cw-image-resizer.cwg.tw/resize/uri/https%3A%2F%2Fcdn-www.cw.com.tw%2Farticle%2F202002%2Farticle-5e5392f3c088a.jpg/?w=1600&format=webp' },
+        { type: 'choice', context: '博物館有規定，所有的參觀者都需要購票。<br><span class="pinyin">(Bówùguǎn yǒu guīdìng, suǒyǒu de cānguān zhě dōu xūyào gòu piào.)</span>', q: '參觀這個博物館，不管____，都要買票。', options: ['誰想去', '什麼人', '哪裡好玩', '想不想買'], ans: 1, cite: '語法：不管...都...', explain: '不管...都...：無論條件或身分為何，結果皆相同。', img: 'https://d3d9mb8xdsbq52.cloudfront.net/s3/240306/122457zda.jpg' },
+        { type: 'choice', context: '老師完全不先通知，一進教室就發考卷。<br><span class="pinyin">(Lǎoshī wánquán bù xiān tōngzhī, yí jìn jiàoshì jiù fā kǎojuàn.)</span>', q: '李老師很嚴，常常說考試____考試。', options: ['都', '就', '也', '又'], ans: 1, cite: '語法：說...就...', explain: '說考試就考試：形容考試發生得非常突然。', img: 'https://images.storm.mg/cloud/5288ce6efe5dced3e314312bcb627024e19c33ed.webp?url=s3%3A%2F%2Fnew-storm-public-resource%2Fgallery%2F2041835%2F20241126-054211_U29519_M1009893_92aa.jpg&g=sm&h=675&resize=fill&w=1200&format=webp' },
+        { type: 'choice', context: '你跟新朋友介紹你以前住的地方。<br><span class="pinyin">(Nǐ gēn xīn péngyǒu jièshào nǐ yǐqián zhù de dìfāng.)</span>', q: '我原來在____工作，現在搬來台北了。', options: ['美國', '照相', '用功', '不管'], ans: 0, cite: '生詞：原來', explain: '原來：表示「以前、起初」的狀態。', img: 'https://blog.tripbaa.com/wp-content/uploads/2020/10/plan_2020090317510925776_b.jpg' },
+        { type: 'choice', context: '冬天很冷，你想吃熱熱的東西，不想等別人同意。<br><span class="pinyin">(Dōngtiān hěn lěng, nǐ xiǎng chī rèrè de dōngxi, bù xiǎng děng biérén tóngyì.)</span>', q: '天氣冷的時候，____吃火鍋____吃火鍋。', options: ['說...就...', '不管...都...', '因為...所以...', '雖然...但是...'], ans: 0, cite: '語法：說...就...', explain: '說吃火鍋就吃火鍋：行動力極高，立刻執行。', img: 'https://i.epochtimes.com/assets/uploads/2021/01/Hot-Pot2-450x253.jpg' },
+        { type: 'sort', context: '小美對學中文非常有熱忱，堅持上課。<br><span class="pinyin">(Xiǎoměi duì xué zhōngwén fēicháng yǒu rèchén, jiānchí shàngkè.)</span>', q: '請重組句子：', words: ['不管', '累不累', '她', '都會來', '上課'], ans: '不管累不累她都會來上課', cite: '語法：不管...都...', explain: '不管累不累：正反疑問條件都不影響結果。', img: 'https://cw-image-resizer.cwg.tw/resize/uri/https%3A%2F%2Fcdn-cw1.cw.com.tw%2Fimages%2Farticle%2F201711%2Farticle-5a03d69a26d59.jpg/?w=1600&format=webp' },
+        { type: 'choice', context: '你跟朋友約好去海邊玩，即使下雨也不改變計畫。<br><span class="pinyin">(Nǐ gēn péngyǒu yuē hǎo qù hǎibiān wán, jíshǐ xiàyǔ yě bù gǎibiàn jìhuà.)</span>', q: '不管天氣____，我都要去海邊。', options: ['好不好', '怎麼樣', '好還是壞', '以上皆可'], ans: 3, cite: '語法：不管...都...', explain: '不管後面常接「疑問詞」或「正反問法」。', img: 'https://agirls.aottercdn.com/media/eac599e0-78b7-40e5-b44c-a39407266742.jpg' },
+        { type: 'choice', context: '看到朋友拍出很棒的照片，你覺得很驚訝。<br><span class="pinyin">(Kàndào péngyǒu pāi chū hěn bàng de zhàopiàn, nǐ juédé hěn jīngyà.)</span>', q: '____你會照相！我以前不知道。', options: ['原來', '用功', '反對', '不管'], ans: 0, cite: '生詞：原來', explain: '原來：用在突然發現事實真相時的驚嘆。', img: 'https://www.dace.com.tw/wp-content/smush-webp/2019/06/%E3%80%90%E6%8B%8D%E7%85%A7%E6%8A%80%E5%B7%A7%E3%80%91%E6%94%9D%E5%BD%B1%E5%B8%AB%E8%A6%96%E8%A7%92%EF%BC%9A%E4%B8%8D%E5%8F%AA%E6%87%82%E6%8B%8D%E7%85%A7%E6%8A%80%E5%B7%A7%EF%BC%8C%E6%9B%B4%E8%A6%81%E6%87%82%E5%BE%97%E5%A6%82%E4%BD%95%E8%A7%80%E7%9C%8B.jpg.webp' },
+        { type: 'choice', context: '老師每天都安排考試，你覺得壓力很大。<br><span class="pinyin">(Lǎoshī měitiān dōu ānpái kǎoshì, nǐ juédé yālì hěn dà.)</span>', q: '我____老師每天都筆試。', options: ['反對', '原來', '用功', '累'], ans: 0, cite: '生詞：反對', explain: '反對：不贊同並拒絕接受某種做法。', img: 'https://storage.ctinews.com/compression/files/default/cut-1766821000-PuSDNL3.jpg' },
+        { type: 'choice', context: '你的朋友個性很急，做決定非常快。<br><span class="pinyin">(Nǐ de péngyǒu gèxìng hěn jí, zuò juédìng fēicháng kuài.)</span>', q: '他決定的事情，說走____走。', options: ['就', '都', '也', '還'], ans: 0, cite: '語法：說...就...', explain: '說走就走：一說出口馬上就採取行動。', img: 'https://i0.wp.com/hkhealpy.com/wp-content/uploads/2024/02/%E8%9E%A2%E5%B9%95%E6%93%B7%E5%8F%96%E7%95%AB%E9%9D%A2-1297.png?resize=1200%2C675&ssl=1' },
+        { type: 'choice', context: '小明非常聰明，每次測驗都能拿高分。<br><span class="pinyin">(Xiǎomíng fēicháng cōngmíng, měi cì cèyàn dōu néng ná gāofēn.)</span>', q: '不管____，他都拿第一名。', options: ['什麼考試', '誰在說話', '哪裡好玩', '什麼時候'], ans: 0, cite: '語法：不管...都...', explain: '不管什麼考試：表示任何種類的測驗都不影響他拿第一的結果。', img: 'https://www.epochtimes.com/_next/image?url=https%3A%2F%2Fi.epochtimes.com%2Fassets%2Fuploads%2F2024%2F07%2Fid14286692-f204c40476ba513f56d6662d200bc842.jpg&w=1200&q=75' },
+        { type: 'sort', context: '你的朋友很喜歡購物，看到喜歡的東西就馬上付錢。<br><span class="pinyin">(Nǐ de péngyǒu hěn xǐhuān gòuwù, kàndào xǐhuān de dōngxi jiù mǎshàng fùqián.)</span>', q: '請重組句子：', words: ['看到', '喜歡的衣服', '說買', '就買'], ans: '看到喜歡的衣服說買就買', cite: '語法：說...就...', explain: '看到就買：形容衝動消費的行為。', img: 'https://thumbs.dreamstime.com/b/none-163905744.jpg?w=992' }
+    ];
+
+    let defaultAdvanced = [
+        { type: 'choice', context: '討論「自由廣場」的命名涵義與人民權益。<br><span class="pinyin">(Tǎolùn Zìyóu Guǎngchǎng de mìngmíng hányì yǔ rénmín quányì.)</span>', q: '自由廣場，____，就是一個讓人民自由表達意見的地方。', options: ['顧名思義', '胡作非為', '無理取鬧', '一來一往'], ans: 0, cite: '四字格：顧名思義', explain: '顧名思義：看到事物或地方的名稱，就能聯想、明白它的含義。', img: '' },
+        { type: 'choice', context: '探討法律的公平性與司法判決的適用範圍。<br><span class="pinyin">(Tàntǎo fǎlǜ de gōngpíngxìng yǔ sīfǎ pànjué de shìyòng fànwéi.)</span>', q: '法律之前，人人平等，____。', options: ['即使是總統也不例外', '也就是總統不例外', '即使是總統就例外', '即使總統才例外'], ans: 0, cite: '語法：即使...也...', explain: '即使...也...：表示極端的假設讓步，強調任何情況下規則不變。', img: '' },
+        { type: 'sort', context: '描述網路不實謠言傳播的特性與危險性。<br><span class="pinyin">(Miáoshù wǎngluò bùshí yáoyán chuánbō de tèxìng yǔ wéixiǎnxìng.)</span>', q: '請重組句子：', words: ['一旦', '網路謠言', '散播出去', '就很難停止'], ans: '一旦網路謠言散播出去就很難停止', cite: '語法：一旦...就...', explain: '一旦...就...：萬一發生了前面的情況，就會無可避免地導致後果。', img: '' },
+        { type: 'choice', context: '探討媒體在監督政府施政上扮演的角色。<br><span class="pinyin">(Tàntǎo méitǐ zài jiāndū zhèngfǔ shīzhèng shàng bànyǎn de juésè.)</span>', q: '政府的決策如果缺乏人民的監督，官員就很可能____。', options: ['越辯越明', '胡作非為', '顧名思義', '無理取鬧'], ans: 1, cite: '四字格：胡作非為', explain: '胡作非為：不顧法律和道德規範，隨心所欲地做壞事。', img: '' },
+        { type: 'choice', context: '批評某些政客在議會上的負面表現。<br><span class="pinyin">(Pīpíng mǒuxiē zhèngkè zài yìhuì shàng de fùmiàn biǎoxiàn.)</span>', q: '他們如果只是____，根本無法好好溝通，這對政策毫無幫助。', options: ['為反對而反對', '因為反對而反對', '為了反對就反對', '為反對才反對'], ans: 0, cite: '語法：為 A 而 A', explain: '為反對而反對：純粹把「反對」當作目的來執行。', img: '' },
+        { type: 'choice', context: '面對網路酸民的霸凌與仇恨言論時的態度。<br><span class="pinyin">(Miànduì wǎngluò suānmín de bàlíng yǔ chóuhèn yánlùn shí de tàidù.)</span>', q: '面對酸民的____，他選擇冷靜講理，相信真理終究會越辯越明。', options: ['無理取鬧', '顧名思義', '一來一往', '胡作非為'], ans: 0, cite: '四字格：無理取鬧', explain: '無理取鬧：毫無道理卻故意吵鬧、找麻煩。', img: '' },
+        { type: 'sort', context: '探討言論自由與法律規範的真實關係。<br><span class="pinyin">(Tàntǎo yánlùn zìyóu yǔ fǎlǜ guīfàn de zhēnshí guānxì.)</span>', q: '請重組句子：', words: ['有些人以為', '言論過於自由', '事實上', '法律早有規範'], ans: '有些人以為言論過於自由事實上法律早有規範', cite: '語法：事實上', explain: '事實上：用來澄清、說明真實的客觀情況。', img: '' },
+        { type: 'choice', context: '探討政治人物決策的責任歸屬。<br><span class="pinyin">(Tàntǎo zhèngzhì rénwù juécè de zérèn guīshǔ.)</span>', q: '污染、教育等問題都脫離不了政治，所以政府得____。', options: ['為自己的政策負責', '負責自己的政策', '為政策自己負責', '自己為政策的負責'], ans: 0, cite: '語法：A 為 B 負責', explain: 'A為B負責：某個結果是由A造成的，必須由A來承擔責任。', img: '' },
+        { type: 'choice', context: '威權政府應對民眾抗議的常見手段。<br><span class="pinyin">(Wēiquán zhèngfǔ yìngduì mínzhòng kàngyì de chángjiàn shǒuduàn.)</span>', q: '因為這件事會讓人民抗議，所以政府打算先____，不讓媒體報導。', options: ['封住媒體的嘴', '蒙住媒體的眼', '抓住媒體的手', '擋住媒體的路'], ans: 0, cite: '語法：封住...的嘴', explain: '封住...的嘴：利用權力或威脅，不讓他人發表意見。', img: '' },
+        { type: 'choice', context: '描述一場激烈但理性的司法辯論會。<br><span class="pinyin">(Miáoshù yīchǎng jīliè dàn lǐxìng de sīfǎ biànlùn huì.)</span>', q: '在這場辯論中，雙方____地互相指正，最後終於達成了共識。', options: ['一來一往', '顧名思義', '胡作非為', '無理取鬧'], ans: 0, cite: '四字格：一來一往', explain: '一來一往：形容雙方有來有往，互相交流或辯論的過程。', img: '' },
+        { type: 'choice', context: '探討某些行業的辛勞與無休假現象。<br><span class="pinyin">(Tàntǎo mǒuxiē hángyè de xīnláo yǔ wú xiūjià xiànxiàng.)</span>', q: '為了服務客戶，該公司員工幾乎沒有自己的假期，____。', options: ['即使是過年也不例外', '也就是過年不例外', '因為過年也不例外', '只有過年才例外'], ans: 0, cite: '語法：即使...也...', explain: '即使是過年也不例外：強調服務的極致程度。', img: '' },
+        { type: 'choice', context: '討論過度沉迷網路遊戲所帶來的負面影響。<br><span class="pinyin">(Tǎolùn guòdù chénmí wǎngluò yóuxì suǒ dàilái de fùmiàn yǐngxiǎng.)</span>', q: '玩網路遊戲要有限制，____。', options: ['因為一旦上癮就停不下來了', '雖然一旦上癮就停了', '只有一旦上癮才停了', '所以一旦上癮也不停'], ans: 0, cite: '語法：一旦...就...', explain: '一旦上癮就停不下來：說明成癮後的嚴重不可逆後果。', img: '' },
+        { type: 'choice', context: '給予年輕人關於婚姻與感情的忠告。<br><span class="pinyin">(Jǐyǔ niánqīng rén guānyú hūnyīn yǔ gǎnqíng de zhōnggào.)</span>', q: '結婚是人生大事，____，否則你一定會後悔。', options: ['千萬別為了結婚而結婚', '千萬別為了結婚才結婚', '一定要為了結婚而結婚', '可以為了結婚而結婚'], ans: 0, cite: '語法：為 A 而 A', explain: '千萬別為了結婚而結婚：婚姻不該只是一種盲目的目的。', img: '' },
+        { type: 'choice', context: '揭露某份看似輕鬆的工作背後的真相。<br><span class="pinyin">(Jiēlù mǒu fèn kànsì qīngsōng de gōngzuò bèihòu de zhēnxiàng.)</span>', q: '許多人以為這份工作很輕鬆，____。', options: ['事實上壓力非常大', '即使壓力非常大', '一旦壓力非常大', '顧名思義壓力很大'], ans: 0, cite: '語法：事實上', explain: '事實上：帶出與大眾認知相反的真相。', img: '' },
+        { type: 'choice', context: '教育的真正目的不在於應付測驗。<br><span class="pinyin">(Jiàoyù de zhēnzhèng mùdì bù zàiyú yìngfù cèyàn.)</span>', q: '考試只是要讓師生知道還有哪裡需要加強，別____，請為了學習而學習。', options: ['為考試而學習', '因為考試才學習', '為了考試去學習', '為考試做學習'], ans: 0, cite: '語法：為 A 而 A', explain: '為考試而學習：指把學習當成應付考試的手段，而非真正吸收知識。', img: '' }
+    ];
+
+    let defaultMiniGames = {
+        beg_match: [
+            { w: '歡迎', p: 'huānyíng', m: 'welcome', img: 'https://picsum.photos/seed/welcome/100' },
+            { w: '臺灣', p: 'Táiwān', m: 'Taiwan', img: 'https://picsum.photos/seed/taiwan/100' },
+            { w: '請問', p: 'qǐngwèn', m: 'excuse me', img: 'https://picsum.photos/seed/ask/100' },
+            { w: '謝謝', p: 'xièxiè', m: 'thank you', img: 'https://picsum.photos/seed/thanks/100' },
+            { w: '客氣', p: 'kèqì', m: 'polite', img: 'https://picsum.photos/seed/polite/100' },
+            { w: '喜歡', p: 'xǐhuān', m: 'like', img: 'https://picsum.photos/seed/like/100' },
+            { w: '喝茶', p: 'hē chá', m: 'drink tea', img: 'https://picsum.photos/seed/tea/100' },
+            { w: '名字', p: 'míngzì', m: 'name', img: 'https://picsum.photos/seed/name/100' },
+            { w: '什麼', p: 'shénme', m: 'what', img: 'https://picsum.photos/seed/what/100' },
+            { w: '哪國', p: 'nǎ guó', m: 'which country', img: 'https://picsum.photos/seed/country/100' }
+        ],
+        int_audio: [
+            { w: '用功', p: 'yònggōng', m: '是花很多時間讀書、學習。' }, { w: '反對', p: 'fǎnduì', m: '不贊成、不同意。' },
+            { w: '原來', p: 'yuánlái', m: '發現了以前不知道的真實情況。' }, { w: '奇怪', p: 'qíguài', m: '跟平常不一樣。' },
+            { w: '經過', p: 'jīngguò', m: '路過某個地方。' }, { w: '奶茶', p: 'nǎichá', m: '加入牛奶的茶。' },
+            { w: '博物館', p: 'bówùguǎn', m: '展覽歷史物品的地方。' }, { w: '嚴格', p: 'yángé', m: '要求很高，不放寬標準。' },
+            { w: '壓力', p: 'yālì', m: '心理上的負擔。' }, { w: '火鍋', p: 'huǒguō', m: '放進滾湯中煮熟的料理。' }
+        ],
+        int_speech: [
+            { w: '考試', p: 'kǎoshì', m: '測驗學習成果的方法。' }, { w: '天氣', p: 'tiānqì', m: '氣候的狀況。' },
+            { w: '朋友', p: 'péngyǒu', m: '交情好的同伴。' }, { w: '選擇', p: 'xuǎnzé', m: '從多個事物中挑出一個。' },
+            { w: '衣服', p: 'yīfú', m: '穿在身上保暖或裝飾的布料。' }, { w: '隨便', p: 'suíbiàn', m: '不加限制、不在乎。' },
+            { w: '決定', p: 'juédìng', m: '對事情做出最後的判斷。' }, { w: '變化', p: 'biànhuà', m: '事物產生新的情況。' },
+            { w: '影響', p: 'yǐngxiǎng', m: '對他人或事物起作用。' }, { w: '總是', p: 'zǒngshì', m: '一直、一向如此。' },
+            { w: '習慣', p: 'xíguàn', m: '長期養成的一種行為模式。' }, { w: '擔心', p: 'dānxīn', m: '心裡不放心、有顧慮。' },
+            { w: '放棄', p: 'fàngqì', m: '丟掉原有的權利或主張。' }, { w: '堅持', p: 'jiānchí', m: '堅決保持不改變。' },
+            { w: '成功', p: 'chénggōng', m: '達到預期的目標。' }
+        ],
+        adv_match: [
+            { w: '顧名思義', p: '', m: '指看到名稱，就聯想到它的含義。', img: '' }, { w: '胡作非為', p: '', m: '不顧法紀和道德，隨心所欲地做壞事。', img: '' },
+            { w: '無理取鬧', p: '', m: '毫無道理卻故意吵鬧、找麻煩。', img: '' }, { w: '越辯越明', p: '', m: '道理經過辯論會越來越清楚。', img: '' },
+            { w: '一來一往', p: '', m: '形容雙方動作或言語互相交替。', img: '' }
+        ],
+        adv_speech: [
+            { w: '言論自由', p: '', m: '人民有表達意見的權利，不受政府非法限制。' }, { w: '司法判決', p: '', m: '法院根據法律對案件作出的裁定。' },
+            { w: '網路霸凌', p: '', m: '透過網路對他人進行攻擊。' }, { w: '負責', p: '', m: '承擔責任。' },
+            { w: '價值', p: '', m: '事物所具備的正面意義與重要性。' }
+        ]
+    };
+
+    // ================== 儲存與系統變數 (V8 金鑰，強制更新介面與題庫) ==================
+    let config = JSON.parse(localStorage.getItem('hyConfigV8')) || { 
+        banner: 'https://stepheniehuang6a619c4bba.wordpress.com/wp-content/uploads/2023/04/bzm8_0m9n_180625.jpg', 
+        theme: 'classic', displayMode: 'both', 
+        bgmId: 'nRy0W3jpk7Q', bgmList: 'PL0SpIPXG4xRwg5I5YpvBniXdXXNQ4IByy', bgmVol: 10 
+    };
+    
+    let qdb = {
+        beginner: JSON.parse(localStorage.getItem('hyDB_Beg_V8')) || defaultBeginner,
+        intermediate: JSON.parse(localStorage.getItem('hyDB_Int_V8')) || defaultIntermediate,
+        advanced: JSON.parse(localStorage.getItem('hyDB_Adv_V8')) || defaultAdvanced
+    };
+    let mgDB = JSON.parse(localStorage.getItem('hyMG_V8')) || defaultMiniGames;
+    
+    let leaderboard = JSON.parse(localStorage.getItem('hyLB_V8')) || {
+        main: { beginner: [], intermediate: [], advanced: [] },
+        mini: { beginner: [], intermediate: [], advanced: [] }
+    };
+    
+    let currentLbMode = 'main', currentLbLvl = 'beginner';
+
+    let gameMode = 'main';
+    let currentData = [], currentQ = 0, score = 0, combo = 0, attempts = 0, maxAttempts = 2;
+    let userSort = [], playerName = "", playerLevel = "", levelKey = "", displayLevelText = "";
+    
+    let timerId, timeLeft = 15;
+    let audioCtx = null; 
+    let isYtReady = false;
+    let ytPlayer = null;
+
+    let mgPhase = 1, mgSequence = []; 
+    let memCards = [], flippedCards = [], matchedPairs = 0;
+    let amWords = [], amAudio = [], selectedWord = null, selectedAudio = null;
+    
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let recognition;
+    if(SpeechRecognition) {
+        recognition = new SpeechRecognition();
+        recognition.lang = 'zh-TW';
+        recognition.continuous = false;
+        recognition.interimResults = false;
+    }
+
+    // ================== 初始化與 YouTube API ==================
+    window.onload = function() {
+        applySettings();
+        showLeaderboard('beginner', document.getElementById('lb-tab-beg'));
+    };
+
+    function onYouTubeIframeAPIReady() {
+        let playerParams = {
+            'autoplay': 0, 'loop': 1, 'controls': 0, 'origin': window.location.origin
+        };
+        if (config.bgmList && config.bgmList.trim() !== '') {
+            playerParams['listType'] = 'playlist';
+            playerParams['list'] = config.bgmList.trim();
+        }
+
+        ytPlayer = new YT.Player('yt-player', {
+            height: '0', width: '0',
+            videoId: config.bgmId || 'nRy0W3jpk7Q',
+            playerVars: playerParams,
+            events: { 
+                'onReady': (event) => { 
+                    isYtReady = true;
+                    event.target.setVolume(parseInt(config.bgmVol) || 10); 
+                },
+                'onError': (e) => { console.warn("YouTube Player Error:", e.data); }
+            }
+        });
+    }
+
+    function initAudio() {
+        if(!audioCtx) {
+            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if(audioCtx.state === 'suspended') {
+            audioCtx.resume();
+        }
+        if(isYtReady && ytPlayer && typeof ytPlayer.playVideo === 'function') {
+            ytPlayer.setVolume(parseInt(config.bgmVol) || 10);
+            ytPlayer.playVideo();
+        }
+    }
+
+    function applySettings() {
+        if(config.banner) document.body.style.backgroundImage = `url('${config.banner}')`;
+        document.documentElement.setAttribute('data-theme', config.theme);
+        
+        document.getElementById('setting-bg-image').value = config.banner || '';
+        document.getElementById('setting-theme').value = config.theme;
+        document.getElementById('setting-display').value = config.displayMode;
+        document.getElementById('setting-bgm-id').value = config.bgmId || 'nRy0W3jpk7Q';
+        document.getElementById('setting-bgm-list').value = config.bgmList || 'PL0SpIPXG4xRwg5I5YpvBniXdXXNQ4IByy';
+        document.getElementById('setting-bgm-vol').value = config.bgmVol || 10;
+    }
+
+    function playSound(isCorrect) {
+        if(!audioCtx) return;
+        const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        if(isCorrect) {
+            osc.frequency.setValueAtTime(440 + (combo*100), audioCtx.currentTime);
+            osc.start(); osc.stop(audioCtx.currentTime + 0.2);
+        } else {
+            osc.frequency.setValueAtTime(200, audioCtx.currentTime);
+            osc.frequency.linearRampToValueAtTime(100, audioCtx.currentTime + 0.3);
+            osc.start(); osc.stop(audioCtx.currentTime + 0.3);
+        }
+    }
+
+    function cleanTextForSpeech(text) { return text.replace(/<[^>]*>?/gm, '').replace(/\([^)]*\)/g, '').replace(/[a-zA-Z]/g, ''); }
+    function replayQ() { if(gameMode === 'main') speak(cleanTextForSpeech(currentData[currentQ].context) + " " + cleanTextForSpeech(currentData[currentQ].q)); }
+    function speak(txt) { 
+        window.speechSynthesis.cancel(); 
+        const m = new SpeechSynthesisUtterance(cleanTextForSpeech(txt)); m.lang = 'zh-TW'; 
+        window.speechSynthesis.speak(m); 
+    }
+
+    // ================== 遊戲啟動 ==================
+    function startGame(mode) {
+        playerName = document.getElementById('player-name').value;
+        if(!playerName) return alert('請輸入名字喔！');
+        
+        initAudio(); 
+        
+        levelKey = document.getElementById('player-level').value;
+        gameMode = mode;
+        
+        if (levelKey === "beginner") { displayLevelText = "初級"; } 
+        else if (levelKey === "intermediate") { displayLevelText = "中級"; } 
+        else { displayLevelText = "高級"; }
+        
+        document.getElementById('main-game-title').innerText = gameMode === 'main' ? `📝 生詞&語法練習 - ${displayLevelText}` : `🎮 遊戲帶你學華語 - ${displayLevelText}`;
+        
+        document.getElementById('player-info').innerText = `${displayLevelText}：${playerName}`;
+        
+        const lp = document.getElementById('ui-left-panel'), rp = document.getElementById('ui-right-panel');
+        if(config.displayMode === 'none') { lp.style.visibility = 'hidden'; rp.style.visibility = 'hidden'; }
+        else if (config.displayMode === 'nameOnly') { lp.style.visibility = 'visible'; rp.style.visibility = 'hidden'; }
+        else if (config.displayMode === 'scoreOnly') { lp.style.visibility = 'hidden'; rp.style.visibility = 'visible'; }
+        else { lp.style.visibility = 'visible'; rp.style.visibility = 'visible'; }
+        
+        document.getElementById('login-screen').classList.add('hidden');
+        document.getElementById('game-screen').classList.remove('hidden');
+        
+        currentQ = 0; score = 0; combo = 0; updateScoreUI();
+        
+        if(gameMode === 'main') {
+            currentData = qdb[levelKey];
+            document.getElementById('quiz-area').classList.remove('hidden');
+            document.getElementById('mini-game-area').classList.add('hidden');
+            showQuestion();
+        } else {
+            document.getElementById('quiz-area').classList.add('hidden');
+            document.getElementById('mini-game-area').classList.remove('hidden');
+            startMiniGame();
+        }
+    }
+
+    function quitGame() {
+        if(confirm("確定要返回首頁嗎？進度將會遺失。")) {
+            clearInterval(timerId); window.speechSynthesis.cancel();
+            document.getElementById('game-screen').classList.add('hidden');
+            document.getElementById('login-screen').classList.remove('hidden');
+            showLeaderboard(levelKey || 'beginner', document.getElementById('lb-tab-beg'));
+        }
+    }
+
+    function startTimer(seconds = 15, timeoutCallback) {
+        clearInterval(timerId); timeLeft = seconds;
+        const td = document.getElementById('timer-display');
+        td.innerText = `⏳ ${timeLeft}`; td.style.background = "#FFF0F0"; td.style.color = "var(--edu-accent)";
+        timerId = setInterval(() => {
+            timeLeft--; td.innerText = `⏳ ${timeLeft}`;
+            if(timeLeft <= 5) { td.style.background = "var(--edu-accent)"; td.style.color = "white"; }
+            if (timeLeft <= 0) { clearInterval(timerId); timeoutCallback(); }
+        }, 1000);
+    }
+
+    function updateScoreUI() { 
+        document.getElementById('total-score').innerText = score; 
+        document.getElementById('combo-display').innerText = `Combo x${combo}`; 
+    }
+
+    // ================== 1. 主測驗邏輯 (Main Quiz) ==================
+    function showQuestion() {
+        const q = currentData[currentQ], area = document.getElementById('interactive-area'), fb = document.getElementById('feedback');
+        maxAttempts = (q.type === 'sort') ? 4 : 2; attempts = 0; userSort = [];
+        
+        document.getElementById('context-box').innerHTML = `💡 情境：${q.context}`;
+        const imgEl = document.getElementById('q-img');
+        if(q.img && q.img.trim() !== "") { imgEl.src = q.img; imgEl.classList.remove('hidden'); } else imgEl.classList.add('hidden');
+
+        document.getElementById('q-text').innerHTML = q.q;
+        document.getElementById('attempt-hint').innerText = `剩餘機會：${maxAttempts}`;
+        area.innerHTML = ''; fb.className = 'hidden'; document.getElementById('next-btn').classList.add('hidden');
+
+        if(q.type === 'choice') {
+            const grid = document.createElement('div'); grid.className = 'options-grid';
+            q.options.forEach((opt, idx) => {
+                const b = document.createElement('button'); b.className = 'btn'; 
+                b.innerHTML = opt.includes('(') ? opt.replace(/\(([^)]+)\)/, '<br><span class="pinyin">($1)</span>') : opt;
+                b.onclick = () => { checkAns(idx, b); speak(opt); }; grid.appendChild(b);
+            });
+            area.appendChild(grid);
+        } else {
+            const zone = document.createElement('div'); zone.className = 'sort-zone'; zone.id = 'sort-zone'; area.appendChild(zone);
+            const pool = document.createElement('div');
+            [...q.words].sort(() => Math.random() - 0.5).forEach(w => {
+                const t = document.createElement('div'); t.className = 'word-tile'; t.innerHTML = w;
+                t.onclick = () => { userSort.push(w); updateSortDisplay(); }; pool.appendChild(t);
+            });
+            area.appendChild(pool);
+            const cBtn = document.createElement('button'); cBtn.className = 'btn btn-primary'; cBtn.innerText = '✅ 檢查句子'; cBtn.onclick = checkSort; area.appendChild(cBtn);
+        }
+        replayQ(); 
+        startTimer(15, () => {
+            attempts++; document.querySelectorAll('#interactive-area .btn').forEach(b => b.disabled = true);
+            if(attempts >= maxAttempts) handleMainResult(false, `時間到！<br>正確答案：${q.type === 'choice' ? q.options[q.ans].replace(/<[^>]*>?/gm, '') : q.ans.replace(/<br>/g, "")}`);
+            else { showHint(`時間到！剩 ${maxAttempts - attempts} 次機會！`); startTimer(15, arguments.callee); document.querySelectorAll('#interactive-area .btn').forEach(b => b.disabled = false); }
+        });
+    }
+
+    function updateSortDisplay() {
+        const zone = document.getElementById('sort-zone'); zone.innerHTML = '';
+        userSort.forEach((w, i) => {
+            const t = document.createElement('div'); t.className = 'word-tile'; t.style.background = 'var(--edu-primary)'; t.style.color = 'white'; t.innerHTML = w;
+            t.onclick = () => { userSort.splice(i,1); updateSortDisplay(); }; zone.appendChild(t);
+        });
+    }
+
+    function checkAns(idx, btn) {
+        clearInterval(timerId); const q = currentData[currentQ];
+        if(idx === q.ans) handleMainResult(true);
+        else {
+            attempts++; btn.disabled = true;
+            if(attempts >= maxAttempts) handleMainResult(false, `正確答案：<br>${q.options[q.ans].replace(/\([^)]*\)/g, '')}`);
+            else { showHint(`答錯囉，剩 ${maxAttempts - attempts} 次機會！`); startTimer(15, handleTimeout); }
+        }
+    }
+
+    function checkSort() {
+        clearInterval(timerId); const q = currentData[currentQ];
+        if(userSort.join('') === q.ans) handleMainResult(true);
+        else {
+            attempts++;
+            if(attempts >= maxAttempts) handleMainResult(false, `正確順序：<br>${q.ans.replace(/<br>/g, " ")}`);
+            else { showHint(`順序不對喔，還有 ${maxAttempts - attempts} 次機會！`); startTimer(15, handleTimeout); }
+        }
+    }
+
+    function handleMainResult(isCorrect, msg = "") {
+        clearInterval(timerId); const fb = document.getElementById('feedback'), q = currentData[currentQ];
+        fb.classList.remove('hidden');
+        let exp = q.explain ? `<div class="explanation">💡 <b>解析：</b>${q.explain}</div>` : '';
+        
+        if(isCorrect) {
+            combo++; const addScore = combo * 100; score += addScore;
+            fb.innerHTML = `正確！加 ${addScore} 分！🔥<br><small>出處：${q.cite}</small>${exp}`; fb.className = 'correct'; playSound(true);
+        } else {
+            combo = 0; fb.innerHTML = `機會用完。❌<br>${msg}<br><small>出處：${q.cite}</small>${exp}`; fb.className = 'wrong'; playSound(false);
+        }
+        updateScoreUI(); document.getElementById('attempt-hint').innerText = "本題結束";
+        document.getElementById('next-btn').classList.remove('hidden');
+        document.querySelectorAll('#interactive-area .btn').forEach(b => b.disabled = true);
+    }
+    
+    function showHint(txt) { const fb = document.getElementById('feedback'); document.getElementById('attempt-hint').innerText = `剩餘機會：${maxAttempts - attempts}`; fb.innerHTML = txt; fb.className = 'wrong'; fb.classList.remove('hidden'); }
+
+    // ================== 2. 迷你遊戲邏輯 (Mini Games) ==================
+    function startMiniGame() {
+        mgSequence = []; currentQ = 0;
+        if(levelKey === 'beginner') {
+            mgSequence.push({ type: 'match', data: mgDB.beg_match });
+        } else if(levelKey === 'intermediate') {
+            mgSequence.push({ type: 'audio', data: mgDB.int_audio });
+            for(let i=0; i<mgDB.int_speech.length; i++) mgSequence.push({ type: 'speech', data: mgDB.int_speech[i] });
+        } else {
+            mgSequence.push({ type: 'match', data: mgDB.adv_match });
+            for(let i=0; i<mgDB.adv_speech.length; i++) mgSequence.push({ type: 'speech', data: mgDB.adv_speech[i] });
+        }
+        loadMiniGamePhase();
+    }
+
+    function loadMiniGamePhase() {
+        const step = mgSequence[currentQ];
+        document.getElementById('feedback').classList.add('hidden');
+        document.getElementById('next-btn').classList.add('hidden');
+        document.getElementById('mg-attempt-hint').innerText = "";
+        clearInterval(timerId); document.getElementById('timer-display').innerText = "⏳ --";
+
+        if(step.type === 'match') renderMatchGame(step.data);
+        else if(step.type === 'audio') renderAudioGame(step.data);
+        else if(step.type === 'speech') renderSpeechGame(step.data);
+    }
+
+    function renderMatchGame(dataList) {
+        document.getElementById('mg-instruction').innerText = "🃏 記憶配對：找出單字與對應的拼音/圖片/意思！";
+        const content = document.getElementById('mg-content');
+        content.innerHTML = '<div class="mg-grid" id="mg-grid"></div>';
+        const grid = document.getElementById('mg-grid');
+        
+        memCards = []; flippedCards = []; matchedPairs = 0;
+        dataList.forEach((item, idx) => {
+            memCards.push({ id: idx, html: item.w, type: 'word' });
+            let display = item.p ? `<span style="color:#666;">${item.p}</span>` : item.m;
+            if(item.img) display += `<br><img src="${item.img}">`;
+            memCards.push({ id: idx, html: display, type: 'def' });
+        });
+        memCards.sort(() => Math.random() - 0.5);
+        
+        memCards.forEach((c, index) => {
+            const card = document.createElement('div'); card.className = 'mg-card'; card.dataset.index = index;
+            card.innerHTML = "❓";
+            card.onclick = () => flipCard(card, c);
+            grid.appendChild(card);
+        });
+    }
+
+    function flipCard(cardEl, cardData) {
+        if(flippedCards.length >= 2 || cardEl.classList.contains('flipped') || cardEl.classList.contains('matched')) return;
+        
+        cardEl.innerHTML = cardData.html; cardEl.classList.add('flipped');
+        flippedCards.push({ el: cardEl, data: cardData });
+        
+        if(flippedCards.length === 2) {
+            if(flippedCards[0].data.id === flippedCards[1].data.id) {
+                setTimeout(() => {
+                    flippedCards[0].el.classList.add('matched'); flippedCards[1].el.classList.add('matched');
+                    flippedCards[0].el.classList.remove('flipped'); flippedCards[1].el.classList.remove('flipped');
+                    playSound(true); combo++; score += (combo*50); updateScoreUI();
+                    matchedPairs++; flippedCards = [];
+                    if(matchedPairs === (memCards.length/2)) { document.getElementById('next-btn').classList.remove('hidden'); }
+                }, 500);
+            } else {
+                combo = 0; updateScoreUI(); playSound(false);
+                setTimeout(() => {
+                    flippedCards[0].el.innerHTML = "❓"; flippedCards[1].el.innerHTML = "❓";
+                    flippedCards[0].el.classList.remove('flipped'); flippedCards[1].el.classList.remove('flipped');
+                    flippedCards = [];
+                }, 1000);
+            }
+        }
+    }
+
+    function renderAudioGame(dataList) {
+        document.getElementById('mg-instruction').innerText = "🎧 聽音辨字：聽系統發音，點擊對應單字！";
+        const content = document.getElementById('mg-content');
+        
+        amWords = [...dataList].sort(() => Math.random() - 0.5);
+        amAudio = [...dataList].sort(() => Math.random() - 0.5);
+        selectedWord = null; selectedAudio = null; matchedPairs = 0;
+        
+        let html = '<div class="audio-match-container">';
+        html += '<div class="am-col" id="am-words"></div>';
+        html += '<div class="am-col" id="am-audio"></div>';
+        html += '</div>';
+        content.innerHTML = html;
+        
+        const wCol = document.getElementById('am-words'), aCol = document.getElementById('am-audio');
+        amWords.forEach(item => {
+            const btn = document.createElement('div'); btn.className = 'am-item'; btn.innerText = item.w;
+            btn.onclick = () => { document.querySelectorAll('#am-words .am-item').forEach(e=>e.classList.remove('selected')); btn.classList.add('selected'); selectedWord = item; checkAudioMatch(); };
+            wCol.appendChild(btn);
+        });
+        amAudio.forEach(item => {
+            const btn = document.createElement('div'); btn.className = 'am-item'; btn.innerHTML = "🔊 播放語音";
+            btn.onclick = () => { 
+                speak(item.w); 
+                document.querySelectorAll('#am-audio .am-item').forEach(e=>e.classList.remove('selected')); 
+                btn.classList.add('selected'); selectedAudio = item; checkAudioMatch(); 
+            };
+            aCol.appendChild(btn);
+        });
+    }
+
+    function checkAudioMatch() {
+        if(!selectedWord || !selectedAudio) return;
+        if(selectedWord.w === selectedAudio.w) {
+            document.querySelector('#am-words .selected').classList.add('matched');
+            document.querySelector('#am-audio .selected').classList.add('matched');
+            playSound(true); combo++; score += (combo*50); updateScoreUI(); matchedPairs++;
+            selectedWord = null; selectedAudio = null;
+            if(matchedPairs === amWords.length) document.getElementById('next-btn').classList.remove('hidden');
+        } else {
+            playSound(false); combo = 0; updateScoreUI();
+            setTimeout(() => {
+                document.querySelectorAll('.am-item').forEach(e=>e.classList.remove('selected'));
+                selectedWord = null; selectedAudio = null;
+            }, 500);
+        }
+    }
+
+    function renderSpeechGame(wordData) {
+        document.getElementById('mg-instruction').innerText = "🎤 口說挑戰：請大聲唸出這個詞彙！";
+        maxAttempts = 3; attempts = 0;
+        const content = document.getElementById('mg-content');
+        
+        content.innerHTML = `
+            <div style="font-size:3.5rem; font-weight:bold; color:var(--edu-primary); margin: 30px 0;">${wordData.w}</div>
+            <button id="record-btn" class="speech-btn" onclick="startRecording('${wordData.w}', '${wordData.p}', '${wordData.m}')">🎙️ 點擊開始說話</button>
+            <div id="speech-result" style="font-size:1.2rem; color:#666; margin-top:10px;"></div>
+        `;
+        document.getElementById('mg-attempt-hint').innerText = `剩餘機會：${maxAttempts}`;
+    }
+
+    function startRecording(targetWord, pinyin, meaning) {
+        if(!recognition) return alert("您的瀏覽器不支援語音辨識功能（建議使用 Chrome）！");
+        
+        const btn = document.getElementById('record-btn');
+        btn.innerText = "聆聽中..."; btn.style.background = "#333";
+        
+        recognition.onresult = (event) => {
+            const transcript = event.results[0][0].transcript.trim();
+            document.getElementById('speech-result').innerText = `你說了：${transcript}`;
+            btn.innerText = "🎙️ 重新說話"; btn.style.background = "var(--edu-accent)";
+            
+            if(transcript.includes(targetWord)) {
+                combo++; score += (combo*100); updateScoreUI(); playSound(true);
+                showSpeechResult(true, targetWord, pinyin, meaning);
+            } else {
+                attempts++;
+                if(attempts >= maxAttempts) {
+                    combo = 0; updateScoreUI(); playSound(false);
+                    showSpeechResult(false, targetWord, pinyin, meaning);
+                } else {
+                    document.getElementById('mg-attempt-hint').innerText = `辨識錯誤，剩餘機會：${maxAttempts - attempts}`;
+                    playSound(false);
+                }
+            }
+        };
+        recognition.onerror = (event) => {
+            btn.innerText = "🎙️ 點擊開始說話"; btn.style.background = "var(--edu-accent)";
+            document.getElementById('speech-result').innerText = "沒有聽到聲音，請再試一次！";
+        };
+        recognition.start();
+    }
+
+    function showSpeechResult(isCorrect, w, p, m) {
+        document.getElementById('record-btn').disabled = true;
+        document.getElementById('mg-attempt-hint').innerText = "本題結束";
+        
+        const fb = document.getElementById('feedback'); fb.classList.remove('hidden');
+        let pyHTML = p ? `<b>拼音：</b>${p}<br>` : "";
+        fb.innerHTML = `${isCorrect ? '✅ 發音標準！' : '❌ 機會用盡！'}<br><br><b>單字：</b>${w}<br>${pyHTML}<b>解釋：</b>${m}`;
+        fb.className = isCorrect ? 'correct' : 'wrong';
+        document.getElementById('next-btn').classList.remove('hidden');
+    }
+
+    // ================== 結算與 Instagram 分享 ==================
+    function nextQuestion() {
+        if(gameMode === 'main') {
+            currentQ++; if(currentQ < currentData.length) showQuestion(); else endGame();
+        } else {
+            currentQ++; if(currentQ < mgSequence.length) loadMiniGamePhase(); else endGame();
+        }
+    }
+
+    function endGame() {
+        document.getElementById('game-screen').classList.add('hidden');
+        document.getElementById('end-screen').classList.remove('hidden');
+        document.getElementById('end-player').innerText = `${displayLevelText}：${playerName}`;
+        document.getElementById('final-score').innerText = `總得分：${score}`;
+        
+        // 儲存到正確的榜單
+        leaderboard[gameMode][levelKey].push({ name: playerName, score: score });
+        leaderboard[gameMode][levelKey].sort((a,b) => b.score - a.score);
+        localStorage.setItem('hyLB_V8', JSON.stringify(leaderboard));
+    }
+
+    function shareToInstagram() {
+        const modeText = gameMode === 'main' ? '生詞&語法練習' : '遊戲帶你學華語';
+        const shareText = `我在「簡單學華語 Learn Taiwanese Mandarin」的【${modeText} - ${displayLevelText}】獲得了 ${score} 分！🎉\n\n快來跟我一起挑戰中文吧！ 📚✨\n#學華語 #MandarinLearning #Taiwan`;
+        
+        if (navigator.share && /mobile|android|iphone|ipad/i.test(navigator.userAgent.toLowerCase())) {
+            navigator.share({
+                title: '學華語成績分享',
+                text: shareText
+            }).catch(err => {
+                fallbackCopy(shareText);
+            });
+        } else {
+            fallbackCopy(shareText);
+        }
+    }
+
+    function fallbackCopy(text) {
+        if (navigator.clipboard) {
+            navigator.clipboard.writeText(text).then(() => {
+                alert("✅ 成績與評論已複製到剪貼簿！\n即將為您打開 Instagram，您可以直接貼上分享您的成就！");
+                window.open('https://www.instagram.com/', '_blank');
+            }).catch(err => {
+                alert("請手動複製以下文字分享：\n\n" + text);
+            });
+        } else {
+            alert("請手動複製以下文字分享：\n\n" + text);
+        }
+    }
+
+    // ================== 排行榜顯示切換 ==================
+    function switchLbModeView(mode, btn) {
+        document.querySelectorAll('.lb-tab-mode').forEach(t => t.classList.remove('active'));
+        btn.classList.add('active');
+        currentLbMode = mode;
+        showLeaderboard(currentLbLvl, document.querySelector(`.lb-tab.active`));
+    }
+
+    function showLeaderboard(lvl, btn) {
+        document.querySelectorAll('.lb-tab').forEach(t => t.classList.remove('active'));
+        if(btn) btn.classList.add('active');
+        currentLbLvl = lvl;
+        
+        const list = document.getElementById('lb-display-list');
+        list.innerHTML = '';
+        const data = leaderboard[currentLbMode][lvl] || [];
+        if(data.length === 0) list.innerHTML = "<li>目前還沒有紀錄喔！</li>";
+        else {
+            data.slice(0,5).forEach((item, i) => {
+                list.innerHTML += `<li><span>第 ${i+1} 名：${item.name}</span> <span>${item.score} 分</span></li>`;
+            });
+        }
+    }
+
+    // ================== 後台管理系統 ==================
+    function showAdminLoginModal() { document.getElementById('admin-login-modal').classList.remove('hidden'); }
+    function closeAdminLoginModal() { document.getElementById('admin-login-modal').classList.add('hidden'); }
+
+    function verifyAdmin() {
+        if(document.getElementById('admin-usr').value === "oscar" && document.getElementById('admin-pwd').value === "12345678") {
+            closeAdminLoginModal(); clearInterval(timerId); window.speechSynthesis.cancel();
+            document.getElementById('login-screen').classList.add('hidden'); document.getElementById('game-screen').classList.add('hidden');
+            document.getElementById('end-screen').classList.add('hidden');
+            document.getElementById('admin-screen').classList.remove('hidden'); switchAdminTab('global');
+        } else alert("帳號或密碼錯誤！");
+    }
+    function closeAdmin() { location.reload(); }
+
+    function switchAdminTab(tab) {
+        ['global', 'qbank', 'mg', 'lb'].forEach(t => {
+            document.getElementById(`tab-${t}`).classList.remove('active');
+            document.getElementById(`admin-${t}-sec`).classList.add('hidden');
+        });
+        document.getElementById(`tab-${tab}`).classList.add('active');
+        document.getElementById(`admin-${tab}-sec`).classList.remove('hidden');
+        if(tab === 'qbank') renderAdminQList();
+        if(tab === 'mg') renderAdminMGList();
+        if(tab === 'lb') renderAdminLB();
+    }
+
+    function saveGlobalSettings() {
+        config.banner = document.getElementById('setting-bg-image').value.trim();
+        config.bgmId = document.getElementById('setting-bgm-id').value.trim();
+        config.bgmList = document.getElementById('setting-bgm-list').value.trim();
+        config.bgmVol = parseInt(document.getElementById('setting-bgm-vol').value) || 10;
+        config.theme = document.getElementById('setting-theme').value;
+        config.displayMode = document.getElementById('setting-display').value;
+        localStorage.setItem('hyConfigV8', JSON.stringify(config));
+        applySettings(); alert("全局與音樂設定已儲存！將重新載入網頁套用最新音樂與背景。"); location.reload();
+    }
+
+    // --- 主測驗編輯 ---
+    let editingDB = [];
+    function renderAdminQList() {
+        const lvl = document.getElementById('admin-level-select').value;
+        editingDB = JSON.parse(JSON.stringify(qdb[lvl]));
+        const list = document.getElementById('admin-q-list'); list.innerHTML = '';
+        editingDB.forEach((q, i) => {
+            const isChoice = q.type === 'choice';
+            let optHTML = isChoice ? `<div class="input-group"><label>選項 (半形逗號分隔):</label><input type="text" id="q-opt-${i}" value="${q.options.join(',')}"></div>` : 
+                                     `<div class="input-group"><label>重組字塊 (半形逗號分隔):</label><input type="text" id="q-words-${i}" value="${q.words.join(',')}"></div>`;
+            list.innerHTML += `
+                <div class="admin-item">
+                    <button class="delete-btn" onclick="deleteQ(${i})">🗑️ 刪除</button>
+                    <h4 style="margin-top:0; color:var(--edu-primary);">主測驗題號 ${i+1}</h4>
+                    <div class="input-group"><label>情境:</label><textarea id="q-ctx-${i}" rows="2">${q.context}</textarea></div>
+                    <div class="input-group"><label>題目:</label><textarea id="q-text-${i}" rows="2">${q.q}</textarea></div>
+                    ${optHTML}
+                    <div class="input-group"><label>正確答案 ${isChoice?'(輸入 0,1,2,3)':'(完整句子)'}:</label><input type="text" id="q-ans-${i}" value="${q.ans}"></div>
+                    <div class="input-group"><label>解析:</label><textarea id="q-exp-${i}" rows="2">${q.explain || ''}</textarea></div>
+                    <div class="input-group"><label>圖片網址 (可選):</label><input type="text" id="q-img-${i}" value="${q.img || ''}"></div>
+                </div>`;
+        });
+    }
+
+    function addNewQuestion() {
+        const type = prompt("輸入 'choice' 為選擇題, 'sort' 為重組題", "choice");
+        if(type === 'choice') editingDB.unshift({ type: 'choice', context: '新情境', q: '新題目', options: ['A','B','C','D'], ans: 0, cite: '', explain: '', img: '' });
+        else if (type === 'sort') editingDB.unshift({ type: 'sort', context: '新情境', q: '請重組句子', words: ['字1','字2'], ans: '字1字2', cite: '', explain: '', img: '' });
+        renderAdminQList();
+    }
+
+    function deleteQ(idx) { if(confirm("確定刪除此題？")) { editingDB.splice(idx, 1); renderAdminQList(); } }
+
+    function saveAdminQBank() {
+        editingDB.forEach((q, i) => {
+            q.context = document.getElementById(`q-ctx-${i}`).value; q.q = document.getElementById(`q-text-${i}`).value;
+            if(q.type === 'choice') { q.options = document.getElementById(`q-opt-${i}`).value.split(','); q.ans = parseInt(document.getElementById(`q-ans-${i}`).value); } 
+            else { q.words = document.getElementById(`q-words-${i}`).value.split(','); q.ans = document.getElementById(`q-ans-${i}`).value; }
+            q.explain = document.getElementById(`q-exp-${i}`).value;
+            q.img = document.getElementById(`q-img-${i}`).value;
+        });
+        const lvl = document.getElementById('admin-level-select').value;
+        qdb[lvl] = editingDB;
+        localStorage.setItem(lvl === 'beginner' ? 'hyDB_Beg_V8' : (lvl === 'intermediate' ? 'hyDB_Int_V8' : 'hyDB_Adv_V8'), JSON.stringify(qdb[lvl]));
+        alert("主測驗題庫儲存成功！");
+    }
+
+    // --- 小遊戲詞庫編輯 ---
+    let editingMG = [];
+    function renderAdminMGList() {
+        const key = document.getElementById('admin-mg-select').value;
+        editingMG = JSON.parse(JSON.stringify(mgDB[key]));
+        const list = document.getElementById('admin-mg-list'); list.innerHTML = '';
+        editingMG.forEach((item, i) => {
+            list.innerHTML += `
+                <div class="admin-item">
+                    <h4 style="margin-top:0; color:var(--edu-success);">詞彙 ${i+1}</h4>
+                    <div class="input-group"><label>生詞 (Word):</label><input type="text" id="mg-w-${i}" value="${item.w}"></div>
+                    <div class="input-group"><label>拼音 (Pinyin):</label><input type="text" id="mg-p-${i}" value="${item.p || ''}"></div>
+                    <div class="input-group"><label>解釋 (Meaning):</label><textarea id="mg-m-${i}" rows="2">${item.m || ''}</textarea></div>
+                    <div class="input-group"><label>配對圖片 (URL):</label><input type="text" id="mg-img-${i}" value="${item.img || ''}"></div>
+                </div>`;
+        });
+    }
+
+    function saveAdminMG() {
+        editingMG.forEach((item, i) => {
+            item.w = document.getElementById(`mg-w-${i}`).value;
+            item.p = document.getElementById(`mg-p-${i}`).value;
+            item.m = document.getElementById(`mg-m-${i}`).value;
+            item.img = document.getElementById(`mg-img-${i}`).value;
+        });
+        const key = document.getElementById('admin-mg-select').value;
+        mgDB[key] = editingMG;
+        localStorage.setItem('hyMG_V8', JSON.stringify(mgDB));
+        alert("遊戲詞庫儲存成功！");
+    }
+
+    // --- 排行榜雙軌編輯 ---
+    function renderAdminLB() {
+        const mode = document.getElementById('admin-lb-mode-select').value;
+        const lvl = document.getElementById('admin-lb-lvl-select').value;
+        const list = document.getElementById('admin-lb-list'); list.innerHTML = '';
+        const data = leaderboard[mode][lvl] || [];
+        data.forEach((item, i) => {
+            list.innerHTML += `<li style="align-items:center;">
+                <span><input type="text" id="lb-name-${mode}-${lvl}-${i}" value="${item.name}" style="width:80px; padding:5px;"> 
+                <input type="number" id="lb-score-${mode}-${lvl}-${i}" value="${item.score}" style="width:60px; padding:5px;"> 分</span>
+                <button onclick="saveLBItem('${mode}', '${lvl}', ${i})" style="padding:5px 10px; cursor:pointer; background:var(--edu-success); color:white; border:none; border-radius:5px;">儲存</button>
+            </li>`;
+        });
+    }
+    function saveLBItem(mode, lvl, i) {
+        leaderboard[mode][lvl][i].name = document.getElementById(`lb-name-${mode}-${lvl}-${i}`).value;
+        leaderboard[mode][lvl][i].score = parseInt(document.getElementById(`lb-score-${mode}-${lvl}-${i}`).value);
+        leaderboard[mode][lvl].sort((a,b) => b.score - a.score);
+        localStorage.setItem('hyLB_V8', JSON.stringify(leaderboard)); alert("成績已更新！"); renderAdminLB();
+    }
+    function clearLB() {
+        const mode = document.getElementById('admin-lb-mode-select').value;
+        const lvl = document.getElementById('admin-lb-lvl-select').value;
+        if(confirm("確定清空此層級紀錄？")) { leaderboard[mode][lvl] = []; localStorage.setItem('hyLB_V8', JSON.stringify(leaderboard)); renderAdminLB(); }
+    }
+</script>
+</body>
+</html>
